@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reen Closet | Staff Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            color: #222;
+        }
+
+        header {
+            background: #25233a;
+            color: white;
+            padding: 25px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+            color: #ddd;
+        }
+
+        .logout-button {
+            background: #fff;
+            color: #25233a;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout-button:hover {
+            background: #e5e5e5;
+        }
+
+        .navbar {
+            background: white;
+            padding: 0 6%;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .navbar a {
+            display: block;
+            padding: 16px 18px;
+            text-decoration: none;
+            color: #25233a;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .navbar a:hover {
+            background: #f0eff7;
+            color: #514b83;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            margin: 30px 0 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .stat-card,
+        .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card h3 {
+            margin: 0 0 12px;
+            color: #666;
+            font-size: 15px;
+        }
+
+        .stat-card strong {
+            font-size: 30px;
+            color: #25233a;
+        }
+
+        .links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 15px;
+        }
+
+        .links a {
+            display: block;
+            background: white;
+            padding: 20px;
+            border-radius: 9px;
+            text-decoration: none;
+            color: #25233a;
+            font-weight: bold;
+            border: 1px solid #e5e5e5;
+        }
+
+        .links a:hover {
+            background: #25233a;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .empty {
+            color: #777;
+        }
+
+        .alert-list p {
+            padding: 10px 0;
+            margin: 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .alert-list p:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 22px;
+            }
+
+            .navbar {
+                padding: 0 10px;
+            }
+
+            .navbar a {
+                padding: 13px 10px;
+            }
+
+            main {
+                padding: 0 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header>
+        <div>
+            <h1>Reen Closet</h1>
+            <p>Staff Management Dashboard</p>
+        </div>
+
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+        </form>
+    </header>
+
+
+    <!-- NAVIGATION BAR -->
+
+    <nav class="navbar">
+
+        <a href="{% url 'inventory:staff_dashboard' %}">
+            Dashboard
+        </a>
+
+        <a href="{% url 'inventory:receive_stock' %}">
+            Receive Stock
+        </a>
+
+        <a href="{% url 'inventory:physical_sale' %}">
+            Physical Sales
+        </a>
+
+        <a href="{% url 'inventory:stock_history' %}">
+            Stock History
+        </a>
+
+        <a href="{% url 'catalog:staff_products' %}">
+            Products
+        </a>
+
+        <a href="{% url 'catalog:staff_variants' %}">
+            Product Variants
+        </a>
+
+        <a href="{% url 'orders:staff_orders' %}">
+            Customer Orders
+        </a>
+
+    </nav>
+
+
+    <main>
+
+        <h2>Welcome, {{ request.user.username }}</h2>
+        <p>Manage products, inventory and customer orders.</p>
+
+
+        <!-- BUSINESS OVERVIEW -->
+
+        <h2 class="section-title">Business Overview</h2>
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <h3>Active Products</h3>
+                <strong>{{ total_products }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Product Variants</h3>
+                <strong>{{ total_variants }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Orders</h3>
+                <strong>{{ total_orders }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>New Orders</h3>
+                <strong>{{ new_orders }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Processing Orders</h3>
+                <strong>{{ processing_orders }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Dispatched Orders</h3>
+                <strong>{{ dispatched_orders }}</strong>
+            </div>
+
+        </div>
+
+
+        <!-- STOCK ALERTS -->
+
+        <h2 class="section-title">Stock Alerts</h2>
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <h3>Low Stock Items</h3>
+                <strong>{{ low_stock_variants.count }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Out of Stock Items</h3>
+                <strong>{{ out_of_stock_variants.count }}</strong>
+            </div>
+
+        </div>
+
+        <div class="panel alert-list" style="margin-top: 18px;">
+
+            <h3>Low Stock Products</h3>
+
+            {% for variant in low_stock_variants %}
+                <p>
+                    <strong>{{ variant.product.name }}</strong>
+                    — Size: {{ variant.size }}
+                    — Colour: {{ variant.color }}
+                    — Available: {{ variant.available_stock }}
+                </p>
+            {% empty %}
+                <p class="empty">No low-stock products.</p>
+            {% endfor %}
+
+        </div>
+
+        <div class="panel alert-list" style="margin-top: 18px;">
+
+            <h3>Out of Stock Products</h3>
+
+            {% for variant in out_of_stock_variants %}
+                <p>
+                    <strong>{{ variant.product.name }}</strong>
+                    — Size: {{ variant.size }}
+                    — Colour: {{ variant.color }}
+                    — Available: {{ variant.available_stock }}
+                </p>
+            {% empty %}
+                <p class="empty">No out-of-stock products.</p>
+            {% endfor %}
+
+        </div>
+
+
+        <!-- INVENTORY MANAGEMENT -->
+
+        <h2 class="section-title">Inventory Management</h2>
+
+        <div class="links">
+
+            <a href="{% url 'inventory:receive_stock' %}">
+                Receive New Stock →
+            </a>
+
+            <a href="{% url 'inventory:physical_sale' %}">
+                Record Physical Sale →
+            </a>
+
+            <a href="{% url 'inventory:stock_history' %}">
+                View Stock History →
+            </a>
+
+            <a href="{% url 'catalog:staff_products' %}">
+                Manage Products →
+            </a>
+
+            <a href="{% url 'catalog:staff_variants' %}">
+                Manage Product Variants →
+            </a>
+
+        </div>
+
+
+        <!-- ORDER MANAGEMENT -->
+
+        <h2 class="section-title">Order Management</h2>
+
+        <div class="links">
+
+            <a href="{% url 'orders:staff_orders' %}">
+                Manage Customer Orders →
+            </a>
+
+        </div>
+
+
+        <!-- RECENT ORDERS -->
+
+        <h2 class="section-title">Recent Orders</h2>
+
+        <div class="panel table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Order Reference</th>
+                        <th>Customer</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for order in recent_orders %}
+
+                        <tr>
+                            <td>{{ order.order_number }}</td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>{{ order.status }}</td>
+                            <td>
+                                {{ order.created_at|date:"d M Y, H:i" }}
+                            </td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="4" class="empty">
+                                No customer orders yet.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

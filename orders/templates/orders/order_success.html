@@ -1,0 +1,40 @@
+
+{% extends "catalog/base.html" %}
+
+{% block content %}
+
+<section class="page-heading">
+    <h1>Thank You for Your Order!</h1>
+
+    <p>Your order has been submitted successfully.</p>
+
+    <div class="order-confirmation">
+        <h2>Order Confirmation</h2>
+
+        <p>Customer: {{ order.customer_name }}</p>
+
+        <p>
+            Order Reference:
+            <strong>{{ order.order_number }}</strong>
+        </p>
+
+        <p>Order Date: {{ order.created_at }}</p>
+
+        <p>
+            Total Amount:
+            <strong>KSh {{ order.total }}</strong>
+        </p>
+
+        <p>Payment Status: {{ order.get_payment_status_display }}</p>
+
+        <p>
+            Please keep your order reference for future enquiries.
+        </p>
+    </div>
+
+    <a href="{% url 'catalog:home' %}" class="button">
+        Continue Shopping
+    </a>
+</section>
+
+{% endblock %}

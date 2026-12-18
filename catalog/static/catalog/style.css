@@ -1,0 +1,266 @@
+﻿* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #242124;
+    background: #fff;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.header {
+    height: 76px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #eee;
+}
+
+.brand {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.header nav {
+    display: flex;
+    gap: 28px;
+    font-size: 14px;
+}
+
+.header nav a:hover,
+.back-link:hover {
+    color: #a34c72;
+}
+
+.hero {
+    padding: 95px 8%;
+    text-align: center;
+    background: #f8edf2;
+}
+
+.eyebrow {
+    color: #a34c72;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    margin: 18px 0;
+    font-family: Georgia, serif;
+    font-size: clamp(36px, 6vw, 62px);
+}
+
+.hero > p:not(.eyebrow) {
+    color: #666;
+    line-height: 1.7;
+}
+
+.button {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 15px 25px;
+    border: 0;
+    border-radius: 4px;
+    background: #252025;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: #a34c72;
+}
+
+.products-section {
+    padding: 65px 7%;
+}
+
+.section-heading h2 {
+    margin-top: 8px;
+    font-family: Georgia, serif;
+    font-size: 32px;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 28px;
+    margin-top: 35px;
+}
+
+.product-card {
+    overflow: hidden;
+    border: 1px solid #eee;
+    transition: transform .2s;
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+}
+
+.product-image {
+    height: 265px;
+    background: #f5f1f3;
+}
+
+.product-image img,
+.detail-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-placeholder {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: #a34c72;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.product-info {
+    padding: 15px;
+}
+
+.category {
+    color: #a34c72;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.product-info h3 {
+    margin: 9px 0;
+    font-size: 17px;
+}
+
+.price,
+.detail-price {
+    font-weight: bold;
+}
+
+.empty-state {
+    padding: 35px;
+    background: #faf7f9;
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+.detail-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 55px;
+    padding: 65px 8%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.detail-image {
+    min-height: 430px;
+    background: #f5f1f3;
+}
+
+.detail-info h1 {
+    font-family: Georgia, serif;
+    font-size: 38px;
+}
+
+.detail-price {
+    font-size: 25px;
+}
+
+.description {
+    line-height: 1.7;
+    color: #666;
+}
+
+.variant-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.in-stock {
+    color: #247448;
+}
+
+.out-stock {
+    color: #b04c4c;
+}
+
+.whatsapp-button {
+    background: #237c4c;
+}
+
+.small-note {
+    color: #777;
+    font-size: 12px;
+}
+
+.back-link {
+    display: block;
+    margin-top: 25px;
+    color: #a34c72;
+}
+
+footer {
+    padding: 28px;
+    background: #242124;
+    color: white;
+    text-align: center;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    .header {
+        padding: 0 5%;
+    }
+
+    .brand {
+        font-size: 18px;
+    }
+
+    .header nav {
+        gap: 15px;
+        font-size: 12px;
+    }
+
+    .hero {
+        padding: 70px 6%;
+    }
+
+    .products-section {
+        padding: 45px 5%;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .product-image {
+        height: 190px;
+    }
+
+    .detail-layout {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        padding: 30px 5%;
+    }
+
+    .detail-image {
+        min-height: 330px;
+    }
+}

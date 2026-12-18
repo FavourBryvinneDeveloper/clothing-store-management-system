@@ -1,0 +1,45 @@
+
+{% extends "catalog/base.html" %}
+
+{% block content %}
+
+<section class="page-heading">
+    <h1>Record Physical Shop Sale</h1>
+    <p>Record products purchased by walk-in customers.</p>
+</section>
+
+{% if messages %}
+    {% for message in messages %}
+        <p class="message">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<form method="post" class="checkout-form">
+    {% csrf_token %}
+
+    <label>Select Product, Size and Colour</label>
+    <select name="variant_id" required>
+        <option value="">Choose a product</option>
+
+        {% for variant in variants %}
+            <option value="{{ variant.id }}">
+                {{ variant.product.name }} -
+                {{ variant.size }} -
+                {{ variant.color }}
+                (Available: {{ variant.available_quantity }})
+            </option>
+        {% endfor %}
+    </select>
+
+    <label>Quantity Sold</label>
+    <input
+        type="number"
+        name="quantity"
+        min="1"
+        required
+    >
+
+    <button type="submit">Record Sale</button>
+</form>
+
+{% endblock %}

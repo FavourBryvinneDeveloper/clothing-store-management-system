@@ -1,0 +1,41 @@
+
+{% extends "catalog/base.html" %}
+
+{% block content %}
+
+<section class="page-heading">
+    <h1>Receive New Stock</h1>
+    <p>Record new products delivered to the shop.</p>
+</section>
+
+{% if messages %}
+    {% for message in messages %}
+        <p class="message">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<form method="post" class="checkout-form">
+    {% csrf_token %}
+
+    <label>Select Product, Size and Colour</label>
+
+    <select name="variant_id" required>
+        <option value="">Choose a product</option>
+
+        {% for variant in variants %}
+            <option value="{{ variant.id }}">
+                {{ variant.product.name }} -
+                {{ variant.size }} -
+                {{ variant.color }}
+                (Current stock: {{ variant.stock_quantity }})
+            </option>
+        {% endfor %}
+    </select>
+
+    <label>Quantity Received</label>
+    <input type="number" name="quantity" min="1" required>
+
+    <button type="submit">Save Received Stock</button>
+</form>
+
+{% endblock %}

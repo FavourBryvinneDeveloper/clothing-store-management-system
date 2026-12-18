@@ -1,0 +1,45 @@
+﻿{% extends "catalog/base.html" %}
+
+{% block title %}Reen Closet | Online Fashion Shop{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">WELCOME TO REEN CLOSET</p>
+    <h1>Find your next favourite look.</h1>
+    <p>Explore our latest clothing, shoes and fashion collections.</p>
+    <a class="button" href="#products">Explore collection</a>
+</section>
+
+<section class="products-section" id="products">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">OUR COLLECTION</p>
+            <h2>Shop the latest styles</h2>
+        </div>
+    </div>
+
+    <div class="product-grid">
+        {% for product in products %}
+        <a class="product-card" href="{% url 'catalog:product_detail' product.pk %}">
+            <div class="product-image">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <div class="image-placeholder">REEN CLOSET</div>
+                {% endif %}
+            </div>
+            <div class="product-info">
+                <p class="category">{{ product.category }}</p>
+                <h3>{{ product.name }}</h3>
+                <p class="price">KSh {{ product.price|floatformat:2 }}</p>
+            </div>
+        </a>
+        {% empty %}
+        <div class="empty-state">
+            <h3>Our collection is being prepared.</h3>
+            <p>New products will appear here soon.</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

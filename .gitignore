@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.log
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Django database and private settings
+db.sqlite3
+.env
+.env.*
+
+# Uploaded media
+media/
+
+# Generated files
+staticfiles/
+.DS_Store

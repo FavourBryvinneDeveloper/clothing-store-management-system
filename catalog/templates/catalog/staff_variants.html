@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reen Closet | Product Variants</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            color: #222;
+        }
+
+        header {
+            background: #25233a;
+            color: white;
+            padding: 25px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+            color: #ddd;
+        }
+
+        .logout-button {
+            background: white;
+            color: #25233a;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .navbar {
+            background: white;
+            padding: 0 6%;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .navbar a {
+            display: block;
+            padding: 16px 18px;
+            text-decoration: none;
+            color: #25233a;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .navbar a:hover,
+        .navbar a.active {
+            background: #f0eff7;
+            color: #514b83;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 {
+            margin: 0 0 8px;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: #666;
+        }
+
+        .add-button {
+            background: #25233a;
+            color: white;
+            padding: 13px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .add-button:hover {
+            background: #514b83;
+        }
+
+        .panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .edit-button {
+            display: inline-block;
+            background: #f0eff7;
+            color: #25233a;
+            padding: 8px 13px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .edit-button:hover {
+            background: #25233a;
+            color: white;
+        }
+
+        .stock-good {
+            color: #216b35;
+            font-weight: bold;
+        }
+
+        .stock-low {
+            color: #a15b00;
+            font-weight: bold;
+        }
+
+        .stock-out {
+            color: #b42318;
+            font-weight: bold;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: #e6f5e9;
+            color: #216b35;
+            padding: 13px;
+            border-radius: 6px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 22px;
+            }
+
+            .navbar {
+                padding: 0 10px;
+            }
+
+            .navbar a {
+                padding: 13px 10px;
+            }
+
+            main {
+                padding: 0 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>Reen Closet</h1>
+        <p>Staff Management System</p>
+    </div>
+
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="logout-button">Logout</button>
+    </form>
+</header>
+
+<nav class="navbar">
+    <a href="{% url 'inventory:staff_dashboard' %}">Dashboard</a>
+    <a href="{% url 'inventory:receive_stock' %}">Receive Stock</a>
+    <a href="{% url 'inventory:physical_sale' %}">Physical Sales</a>
+    <a href="{% url 'inventory:stock_history' %}">Stock History</a>
+    <a href="{% url 'catalog:staff_products' %}">Products</a>
+    <a href="{% url 'catalog:staff_variants' %}" class="active">Product Variants</a>
+    <a href="{% url 'orders:staff_orders' %}">Customer Orders</a>
+</nav>
+
+<main>
+
+    <div class="page-heading">
+        <div>
+            <h2>Product Variations</h2>
+            <p>Manage product sizes, colours and stock availability.</p>
+        </div>
+
+        <a href="{% url 'catalog:add_variant' %}" class="add-button">
+            + Add Variation
+        </a>
+    </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="panel table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Size</th>
+                    <th>Colour</th>
+                    <th>SKU</th>
+                    <th>Total Stock</th>
+                    <th>Reserved</th>
+                    <th>Available</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for variant in variants %}
+                    <tr>
+                        <td>{{ variant.product.name }}</td>
+                        <td>{{ variant.size|default:"Not specified" }}</td>
+                        <td>{{ variant.color|default:"Not specified" }}</td>
+                        <td>{{ variant.sku|default:"—" }}</td>
+                        <td>{{ variant.stock_quantity }}</td>
+                        <td>{{ variant.reserved_quantity }}</td>
+
+                        <td>
+                            {% if variant.available_quantity <= 0 %}
+                                <span class="stock-out">Out of stock</span>
+                            {% elif variant.available_quantity <= 2 %}
+                                <span class="stock-low">
+                                    {{ variant.available_quantity }} (Low)
+                                </span>
+                            {% else %}
+                                <span class="stock-good">
+                                    {{ variant.available_quantity }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a
+                                href="{% url 'catalog:edit_variant' variant.pk %}"
+                                class="edit-button"
+                            >
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty">
+                            No product variations have been added yet.
+                        </td>
+                    </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+</html>

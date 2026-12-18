@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reen Closet | Customer Orders</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            color: #333;
+        }
+
+        header {
+            background: #25233a;
+            color: white;
+            padding: 24px 5%;
+        }
+
+        header h1 { margin: 0 0 6px; }
+        header p { margin: 0; color: #d8d6e5; }
+
+        nav {
+            background: white;
+            padding: 16px 5%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 22px;
+            box-shadow: 0 2px 5px #00000010;
+        }
+
+        nav a {
+            color: #444;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        nav a.active { color: #7561a8; }
+
+        main {
+            max-width: 1250px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .page-heading h2 { margin: 0; }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            background: #e8f5e9;
+            color: #256029;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 9px #0000000c;
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .order-top h3 { margin: 0 0 7px; }
+
+        .muted {
+            color: #777;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 20px;
+            background: #eeeaf7;
+            color: #55447d;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 3px;
+        }
+
+        .payment {
+            background: #e8f5e9;
+            color: #256029;
+        }
+
+        .customer-details {
+            line-height: 1.8;
+            margin-bottom: 18px;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .items-table th,
+        .items-table td {
+            text-align: left;
+            padding: 11px 8px;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        .items-table th {
+            background: #f7f6fa;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 18px 0;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 18px;
+        }
+
+        button {
+            border: none;
+            border-radius: 5px;
+            padding: 10px 15px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .confirm { background: #5c8b64; }
+        .process { background: #6b63a5; }
+        .dispatch { background: #287c9d; }
+        .deliver { background: #38834a; }
+        .cancel { background: #b94a48; }
+
+        .empty {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+            color: #777;
+        }
+
+        @media (max-width: 650px) {
+            .order-card { padding: 15px; }
+            .items-table th, .items-table td {
+                font-size: 11px;
+                padding: 8px 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Reen Closet</h1>
+    <p>Customer Order Management</p>
+</header>
+
+<nav>
+    <a href="{% url 'inventory:staff_dashboard' %}">Dashboard</a>
+    <a href="{% url 'inventory:receive_stock' %}">Receive Stock</a>
+    <a href="{% url 'inventory:physical_sale' %}">Physical Sales</a>
+    <a href="{% url 'inventory:stock_history' %}">Stock History</a>
+    <a href="{% url 'catalog:staff_products' %}">Products</a>
+    <a href="{% url 'catalog:staff_variants' %}">Product Variants</a>
+    <a class="active" href="{% url 'orders:staff_orders' %}">Customer Orders</a>
+</nav>
+
+<main>
+
+    <div class="page-heading">
+        <h2>Customer Orders</h2>
+        <span class="muted">Manage incoming online orders</span>
+    </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% for order in orders %}
+
+        <section class="order-card">
+
+            <div class="order-top">
+                <div>
+                    <h3>Order #{{ order.order_number }}</h3>
+                    <div class="muted">
+                        Placed: {{ order.created_at|date:"d M Y, H:i" }}
+                    </div>
+                </div>
+
+                <div>
+                    <span class="status">{{ order.get_status_display }}</span>
+                    <span class="status payment">
+                        {{ order.get_payment_status_display }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="customer-details">
+                <strong>Customer:</strong> {{ order.customer_name }}<br>
+                <strong>Phone:</strong> {{ order.phone }}<br>
+                <strong>Delivery address:</strong> {{ order.delivery_address }}<br>
+
+                {% if order.notes %}
+                    <strong>Customer notes:</strong> {{ order.notes }}<br>
+                {% endif %}
+            </div>
+
+            <h4>Ordered Products</h4>
+
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Size</th>
+                        <th>Colour</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in order.items.all %}
+                        <tr>
+                            <td>{{ item.variant.product.name }}</td>
+                            <td>{{ item.variant.size|default:"—" }}</td>
+                            <td>{{ item.variant.color|default:"—" }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>KSh {{ item.unit_price|floatformat:2 }}</td>
+                            <td>KSh {{ item.line_total|floatformat:2 }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="total">
+                Order Total: KSh {{ order.total|floatformat:2 }}
+            </div>
+
+            <div class="actions">
+
+                {% if order.status == "NEW" %}
+                    <form method="POST" action="{% url 'orders:confirm_order' order.id %}">
+                        {% csrf_token %}
+                        <button class="confirm" type="submit">Confirm Order</button>
+                    </form>
+                {% endif %}
+
+                {% if order.status == "CONFIRMED" %}
+                    <form method="POST" action="{% url 'orders:process_order' order.id %}">
+                        {% csrf_token %}
+                        <button class="process" type="submit">Start Processing</button>
+                    </form>
+                {% endif %}
+
+                {% if order.status == "PROCESSING" %}
+                    <form method="POST" action="{% url 'orders:staff_dispatch_order' order.id %}">
+                        {% csrf_token %}
+                        <button class="dispatch" type="submit">Dispatch Order</button>
+                    </form>
+                {% endif %}
+
+                {% if order.status == "DISPATCHED" %}
+                    <form method="POST" action="{% url 'orders:staff_deliver_order' order.id %}">
+                        {% csrf_token %}
+                        <button class="deliver" type="submit">Mark Delivered</button>
+                    </form>
+                {% endif %}
+
+                {% if order.status != "CANCELLED" and order.status != "DELIVERED" and order.status != "DISPATCHED" %}
+                    <form method="POST"
+                          action="{% url 'orders:staff_cancel_order' order.id %}"
+                          onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                        {% csrf_token %}
+                        <button class="cancel" type="submit">Cancel Order</button>
+                    </form>
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    {% empty %}
+
+        <div class="empty">
+            <h3>No customer orders yet</h3>
+            <p>New orders placed through the website will appear here.</p>
+        </div>
+
+    {% endfor %}
+
+</main>
+
+</body>
+</html>

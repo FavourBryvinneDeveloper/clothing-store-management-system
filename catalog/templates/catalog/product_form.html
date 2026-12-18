@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reen Closet | {{ page_title }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            color: #222;
+        }
+
+        header {
+            background: #25233a;
+            color: white;
+            padding: 25px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+            color: #ddd;
+        }
+
+        .logout-button {
+            background: white;
+            color: #25233a;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .navbar {
+            background: white;
+            padding: 0 6%;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .navbar a {
+            display: block;
+            padding: 16px 18px;
+            text-decoration: none;
+            color: #25233a;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .navbar a:hover,
+        .navbar a.active {
+            background: #f0eff7;
+            color: #514b83;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .form-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .form-panel h2 {
+            margin-top: 0;
+            color: #25233a;
+        }
+
+        .intro {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+        }
+
+        input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+        }
+
+        .help-text {
+            font-size: 13px;
+            color: #777;
+            margin-top: 6px;
+        }
+
+        .error {
+            color: #b42318;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .current-image {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .save-button {
+            background: #25233a;
+            color: white;
+            border: none;
+            padding: 13px 23px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .save-button:hover {
+            background: #514b83;
+        }
+
+        .cancel-button {
+            background: #eee;
+            color: #333;
+            padding: 13px 23px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .cancel-button:hover {
+            background: #ddd;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: #e6f5e9;
+            color: #216b35;
+            padding: 13px;
+            border-radius: 6px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 22px;
+            }
+
+            .navbar {
+                padding: 0 10px;
+            }
+
+            .navbar a {
+                padding: 13px 10px;
+            }
+
+            main {
+                padding: 0 12px;
+            }
+
+            .form-panel {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>Reen Closet</h1>
+        <p>Staff Management System</p>
+    </div>
+
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="logout-button">Logout</button>
+    </form>
+</header>
+
+<nav class="navbar">
+    <a href="{% url 'inventory:staff_dashboard' %}">Dashboard</a>
+    <a href="{% url 'inventory:receive_stock' %}">Receive Stock</a>
+    <a href="{% url 'inventory:physical_sale' %}">Physical Sales</a>
+    <a href="{% url 'inventory:stock_history' %}">Stock History</a>
+    <a href="{% url 'catalog:staff_products' %}" class="active">Products</a>
+    <a href="{% url 'catalog:staff_variants' %}">Product Variants</a>
+    <a href="{% url 'orders:staff_orders' %}">Customer Orders</a>
+</nav>
+
+<main>
+
+    <div class="form-panel">
+
+        <h2>{{ page_title }}</h2>
+
+        <p class="intro">
+            Enter the product information below.
+            Fields marked as required must be completed.
+        </p>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {% if field.name == "image" and product and product.image %}
+                        <img
+                            src="{{ product.image.url }}"
+                            alt="{{ product.name }}"
+                            class="current-image"
+                        >
+                    {% endif %}
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <div class="help-text">
+                            {{ field.help_text }}
+                        </div>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="error">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="buttons">
+
+                <button type="submit" class="save-button">
+                    Save Product
+                </button>
+
+                <a
+                    href="{% url 'catalog:staff_products' %}"
+                    class="cancel-button"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+</html>

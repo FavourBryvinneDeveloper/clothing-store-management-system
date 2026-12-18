@@ -1,0 +1,34 @@
+
+{% extends "catalog/base.html" %}
+
+{% block content %}
+<section class="page-heading">
+    <h1>Checkout</h1>
+    <p>Enter your details to submit your order.</p>
+</section>
+
+{% if messages %}
+    {% for message in messages %}
+        <p class="message">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<form method="post" class="checkout-form">
+    {% csrf_token %}
+
+    <label>Full Name *</label>
+    <input type="text" name="customer_name" required>
+
+    <label>Phone Number *</label>
+    <input type="tel" name="phone" required>
+
+    <label>Delivery Address *</label>
+    <textarea name="delivery_address" required></textarea>
+
+    <label>Additional Notes (Optional)</label>
+    <textarea name="notes"></textarea>
+
+    <button type="submit">Submit Order</button>
+</form>
+
+{% endblock %}

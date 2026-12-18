@@ -1,0 +1,72 @@
+﻿
+{% extends "catalog/base.html" %}
+
+{% block content %}
+
+<div class="product-detail">
+    <div class="product-image">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            <div class="image-placeholder">Product image coming soon</div>
+        {% endif %}
+    </div>
+
+    <div class="product-info">
+        <p>{{ product.category }}</p>
+        <h1>{{ product.name }}</h1>
+        <h2>KSh {{ product.price }}</h2>
+
+        <p>{{ product.description }}</p>
+
+        <h3>Choose your size and colour</h3>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        {% for variant in product.variants.all %}
+            <div class="variant-option">
+                <p>
+                    Size: {{ variant.size }} |
+                    Colour: {{ variant.color }}
+                </p>
+
+                <p>
+                    {% if variant.available_quantity > 0 %}
+                        Available: {{ variant.available_quantity }}
+                    {% else %}
+                        Out of stock
+                    {% endif %}
+                </p>
+
+                {% if variant.available_quantity > 0 %}
+                    <form method="post"
+                          action="{% url 'orders:add_to_cart' variant.id %}">
+                        {% csrf_token %}
+
+                        <label>Quantity:</label>
+                        <input
+                            type="number"
+                            name="quantity"
+                            value="1"
+                            min="1"
+                            max="{{ variant.available_quantity }}"
+                            required
+                        >
+
+                        <button type="submit">Add to Cart</button>
+                    </form>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p>No sizes or colours have been added yet.</p>
+        {% endfor %}
+
+        <a href="{% url 'orders:cart' %}">View Shopping Cart</a>
+    </div>
+</div>
+
+{% endblock %}
